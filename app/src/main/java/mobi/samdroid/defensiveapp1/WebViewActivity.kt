@@ -7,7 +7,10 @@ import android.webkit.JavascriptInterface
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Toast
+import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 
 class WebViewActivity : AppCompatActivity() {
 
@@ -15,7 +18,12 @@ class WebViewActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_webview)
-
+        enableEdgeToEdge()
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
+            insets
+        }
         val webView = findViewById<WebView>(R.id.webView)
 
         webView.settings.javaScriptEnabled = true
@@ -37,7 +45,7 @@ class WebViewActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun getAuthToken(): String {
-            val prefs = getSharedPreferences("user_prefs", MODE_WORLD_READABLE)
+            val prefs = getSharedPreferences("user_prefs", MODE_PRIVATE)
             val token = prefs.getString("auth_token", "") ?: ""
             Log.d("JSInterface", "Token accessed via JS: $token")
             return token
@@ -45,7 +53,7 @@ class WebViewActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun getUserCredentials(): String {
-            val prefs = getSharedPreferences("user_prefs", MODE_WORLD_READABLE)
+            val prefs = getSharedPreferences("user_prefs", MODE_PRIVATE)
             val user = prefs.getString("username", "") ?: ""
             val pass = prefs.getString("password", "") ?: ""
             return "{\"username\":\"$user\",\"password\":\"$pass\"}"
