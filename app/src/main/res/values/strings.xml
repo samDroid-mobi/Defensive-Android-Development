@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Defensive App 1</string>
+    <string name="samdroid_permission_description">attack the other application</string>
+</resources>
